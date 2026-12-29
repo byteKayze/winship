@@ -2,6 +2,8 @@
 
 # Ship Windows releases with evidence, not guesses.
 
+[Русская документация](README.ru.md) · [Download Windows x64 EXE](https://github.com/byteKayze/winship/releases/download/v0.1.0/winship.exe) · [Linux x64](https://github.com/byteKayze/winship/releases/download/v0.1.0/winship-linux-x64) · [Releases & SHA-256](https://github.com/byteKayze/winship/releases/tag/v0.1.0)
+
 Winship is an offline Rust command-line auditor for native Windows release folders. Run it on a Linux build machine or Windows; inspect the PE imports/exports of the exact payload you intend to ship without executing a single target binary, loading a DLL, or relying on the build host's PATH.
 
 **Why:** a successful build is not proof that its installer contains every required DLL or exported symbol. [Git for Windows](https://github.com/git-for-windows/build-extra/blob/main/AGENTS.md) and [AetherSDR](https://github.com/aethersdr/AetherSDR/blob/main/.github/workflows/windows-installer.yml) maintain dedicated build-time DLL checks. This tool provides an explicit, reproducible release-folder contract rather than a host-specific dependency walker. It does not replace a clean Windows VM launch test.
