@@ -1,0 +1,12 @@
+WINSHIP  /  release payload audit
+----------------------------------------
+  INCOMPLETE
+  entry       "app.exe" [x64]
+  inventory   1 PE / 1 files / 5165 bytes
+  target      0 explicit modules; delay warn
+----------------------------------------
+  findings    0 resolved | 1 unresolved (1 required)
+  unverified          normal "sample.dll" : "value"
+       "app.exe" | "Not in the ordered bundle search scope; no target inventory supplied"
+----------------------------------------
+  exit 2   |   offline scope only; not a Windows launch test

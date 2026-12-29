@@ -1,0 +1,11 @@
+WINSHIP  /  release payload audit
+----------------------------------------
+  SCOPE PASS
+  entry       "app.exe" [x64]
+  inventory   2 PE / 2 files / 9969 bytes
+  target      0 explicit modules; delay warn
+----------------------------------------
+  findings    1 resolved | 0 unresolved (0 required)
+  bundled             "sample.dll"
+----------------------------------------
+  exit 0   |   offline scope only; not a Windows launch test

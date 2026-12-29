@@ -1,0 +1,4 @@
+/target/
+/qa/__pycache__/
+/qa/generated/
+*.log

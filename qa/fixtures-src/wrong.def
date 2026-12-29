@@ -1,0 +1,3 @@
+LIBRARY sample.dll
+EXPORTS
+ different=value @1
