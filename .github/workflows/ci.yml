@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+      - run: cargo +1.85.1 fmt --all --check
+      - run: cargo +1.85.1 clippy --locked --offline --all-targets -- -D warnings
+      - run: cargo +1.85.1 test --locked --offline --all-targets
+      - run: cargo +1.85.1 build --release --locked --offline
+      - name: Native Linux and original PE fixture verification
+        run: |
+          bash qa/build-fixtures.sh "$RUNNER_TEMP/winship-fixtures"
+          WINSHIP_PE_FIXTURES="$RUNNER_TEMP/winship-fixtures" cargo +1.85.1 test --locked --offline --test pe_parser -- --ignored
+          python3 qa/cli_check.py target/release/winship "$RUNNER_TEMP/winship-fixtures"
+          ./target/release/winship --version
+          sha256sum target/release/winship
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-linked-pe-fixtures
+          path: ${{ runner.temp }}/winship-fixtures/*.dll
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-linked-pe-entry
+          path: ${{ runner.temp }}/winship-fixtures/app.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winship-linux-x64
+          path: target/release/winship
+          if-no-files-found: error
+  windows:
+    needs: linux
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 test --locked --offline --all-targets
+      - run: cargo +1.85.1 build --release --locked --offline
+      - uses: actions/download-artifact@v4
+        with:
+          name: original-linked-pe-fixtures
+          path: ${{ runner.temp }}/winship-fixtures
+      - uses: actions/download-artifact@v4
+        with:
+          name: original-linked-pe-entry
+          path: ${{ runner.temp }}/winship-fixtures
+      - name: Native Windows CLI verification
+        shell: pwsh
+        run: |
+          $env:WINSHIP_PE_FIXTURES = Join-Path $env:RUNNER_TEMP 'winship-fixtures'
+          cargo +1.85.1 test --locked --offline --test pe_parser -- --ignored
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/cli_check.py target/release/winship.exe $env:WINSHIP_PE_FIXTURES
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\target\release\winship.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash .\target\release\winship.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winship-windows-x64
+          path: target/release/winship.exe
+          if-no-files-found: error
